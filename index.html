@@ -1,124 +1,191 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<title>DINO-80</title>
-<style>
-  body { background: #000; color: #0f0; font-family: monospace; text-align: center; margin-top: 30px; }
-  canvas { border: 2px solid #0f0; background: #000; }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verificador: Fato ou Fake?</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f5;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            max-width: 600px;
+            width: 100%;
+            border-top: 6px solid #2e7d32; /* Verde */
+        }
+        h1 {
+            text-align: center;
+            margin-top: 0;
+            font-size: 24px;
+        }
+        .fato-cor { color: #2e7d32; }
+        .fake-cor { color: #c62828; }
+        
+        label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+            margin-top: 15px;
+        }
+        input[type="password"], textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 20px;
+            background-color: #2e7d32;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background-color: #1b5e20;
+        }
+        button:disabled {
+            background-color: #9e9e9e;
+            cursor: not-allowed;
+        }
+        #resultado {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 8px;
+            display: none;
+            line-height: 1.6;
+        }
+        .box-fato {
+            background-color: #e8f5e9;
+            border: 2px solid #2e7d32;
+            color: #1b5e20;
+        }
+        .box-fake {
+            background-color: #ffebee;
+            border: 2px solid #c62828;
+            color: #b71c1c;
+        }
+        .fontes {
+            margin-top: 15px;
+            font-size: 14px;
+            border-top: 1px solid rgba(0,0,0,0.1);
+            padding-top: 10px;
+        }
+        .fontes a {
+            color: inherit;
+            display: block;
+            margin-top: 5px;
+        }
+    </style>
 </head>
 <body>
 
-<canvas id="c" width="700" height="250"></canvas>
-<p>[ESPAÇO] PULAR | [TECLA A-Z] USAR ARMA COLETADA</p>
+<div class="container">
+    <h1><span class="fato-cor">FATO</span> ou <span class="fake-cor">FAKE</span>?</h1>
+    
+    <label for="apiKey">Sua Chave API do Google Gemini:</label>
+    <input type="password" id="apiKey" placeholder="Cole sua API Key aqui (AIza...)">
+
+    <label for="texto">Digite a informação ou notícia para verificar:</label>
+    <textarea id="texto" placeholder="Ex: Beber água com limão em jejum cura doenças..."></textarea>
+
+    <button id="btnVerificar" onclick="verificarInformacao()">Checar na Internet</button>
+
+    <div id="resultado"></div>
+</div>
 
 <script>
-const c = document.getElementById('c'), ctx = c.getContext('2d');
+    async function verificarInformacao() {
+        const apiKey = document.getElementById('apiKey').value.trim();
+        const texto = document.getElementById('texto').value.trim();
+        const resultadoDiv = document.getElementById('resultado');
+        const btn = document.getElementById('btnVerificar');
 
-// Armas A-Z (Estilo texto puro anos 80)
-const ARMAS = {
-  A:"ARCO", B:"BOMBA", C:"CANHAO", D:"DARDO", E:"ESPADA", F:"FACA",
-  G:"GRANADA", H:"HELICE", I:"IMA", J:"JOELHO", K:"KATANA", L:"LANCA",
-  M:"MARTELO", N:"NAVALHA", O:"ONDA", P:"PEDRA", Q:"QUEIJO", R:"RAIO",
-  S:"SERRA", T:"TIJOLO", U:"URSO", V:"VASSOURA", W:"WALKIE", X:"XICARA",
-  Y:"YOYO", Z:"ZARABATANA"
-};
+        if (!apiKey || !texto) {
+            alert("Por favor, preencha a chave API e o texto para verificar.");
+            return;
+        }
 
-let y = 180, vy = 0, chao = 180, pts = 0, fim = false, f = 0;
-let obs = [], itens = [], tiros = [], bolsa = [], feitas = new Set(), msg = "";
+        btn.disabled = true;
+        btn.innerText = "Pesquisando fontes na internet...";
+        resultadoDiv.style.display = "none";
 
-document.onkeydown = e => {
-  let k = e.key.toUpperCase();
-  if (e.code === 'Space') {
-    if (fim) location.reload();
-    if (y >= chao) vy = -11;
-  }
-  // Atirar arma se estiver na bolsa
-  let idx = bolsa.indexOf(k);
-  if (!fim && ARMAS[k] && idx > -1) {
-    tiros.push({ x: 65, y: y + 10, txt: k });
-    msg = "USOU " + k + ":" + ARMAS[k];
-    bolsa.splice(idx, 1);
-  }
-};
+        const prompt = `Você é um checador de fatos rigoroso. Pesquise na internet sobre a seguinte afirmação: "${texto}".
+        Responda obrigatoriamente começando com a palavra "FATO:" ou "FAKE:" (se for enganoso ou sem comprovação, use FAKE:). 
+        Em seguida, explique de forma curta e direta o porquê com base nas fontes encontradas.`;
 
-function loop() {
-  if (fim) return;
-  f++; pts++;
-  ctx.clearRect(0, 0, 700, 250);
+        try {
+            const response = await fetch(`https://googleapis.com{apiKey}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: prompt }] }],
+                    tools: [{ googleSearch: {} }] // Ativa a busca real no Google
+                })
+            });
 
-  // Física do Dino
-  y += vy;
-  if (y < chao) vy += 0.6; else { y = chao; vy = 0; }
+            const data = await response.json();
 
-  // Gerar obstáculos e letras
-  if (f % 90 === 0) obs.push({ x: 700, w: 20, h: 30 });
-  if (f % 120 === 0) {
-    let letras = Object.keys(ARMAS);
-    let L = letras[Math.floor(Math.random() * 26)];
-    itens.push({ x: 700, y: Math.random() > 0.5 ? 180 : 120, L });
-  }
+            if (data.error) {
+                throw new Error(data.error.message);
+            }
 
-  // Atualizar e desenhar obstáculos
-  ctx.fillStyle = "#0f0";
-  obs.forEach((o, i) => {
-    o.x -= 5;
-    ctx.fillRect(o.x, 210 - o.h, o.w, o.h);
-    if (o.x < 65 && o.x + o.w > 40 && y + 30 > 210 - o.h) fim = true;
-    if (o.x < -20) obs.splice(i, 1);
-  });
+            const candidato = data.candidates[0];
+            const respostaTexto = candidato.content.parts[0].text;
+            
+            // Define a cor da caixa baseada na primeira palavra da resposta
+            const ehFato = respostaTexto.trim().toUpperCase().startsWith("FATO");
+            resultadoDiv.className = ehFato ? "box-fato" : "box-fake";
 
-  // Itens (Letras)
-  itens.forEach((it, i) => {
-    it.x -= 5;
-    ctx.strokeStyle = "#0f0";
-    ctx.strokeRect(it.x, it.y, 24, 24);
-    ctx.fillText(it.L, it.x + 8, it.y + 16);
+            // Extrai os links das fontes pesquisadas pelo Google
+            let htmlFontes = "";
+            const chunks = candidato.groundingMetadata?.groundingChunks;
+            if (chunks && chunks.length > 0) {
+                htmlFontes = "<div class='fontes'><strong>Fontes consultadas:</strong>";
+                chunks.forEach(chunk => {
+                    if (chunk.web) {
+                        htmlFontes += `<a href="${chunk.web.uri}" target="_blank">🔗 ${chunk.web.title}</a>`;
+                    }
+                });
+                htmlFontes += "</div>";
+            }
 
-    if (it.x < 65 && it.x + 24 > 40 && y < it.y + 24 && y + 30 > it.y) {
-      feitas.add(it.L);
-      if (bolsa.length < 8) bolsa.push(it.L);
-      msg = "PEGOU " + it.L + ":" + ARMAS[it.L];
-      itens.splice(i, 1);
+            resultadoDiv.innerHTML = `<div>${respostaTexto.replace(/\n/g, '<br>')}</div>${htmlFontes}`;
+            resultadoDiv.style.display = "block";
+
+        } catch (erro) {
+            resultadoDiv.className = "box-fake";
+            resultadoDiv.innerHTML = `<strong>Erro ao verificar:</strong> ${erro.message}`;
+            resultadoDiv.style.display = "block";
+        } finally {
+            btn.disabled = false;
+            btn.innerText = "Checar na Internet";
+        }
     }
-  });
-
-  // Tiros
-  tiros.forEach((t, i) => {
-    t.x += 10;
-    ctx.fillText("=>" + t.txt, t.x, t.y);
-    obs.forEach((o, j) => {
-      if (t.x > o.x && t.x < o.x + o.w) {
-        obs.splice(j, 1); tiros.splice(i, 1); pts += 50;
-      }
-    });
-  });
-
-  // Dino e Chão
-  ctx.fillRect(40, y, 25, 30);
-  ctx.fillRect(0, 210, 700, 2);
-
-  // HUD Retrô (Barra de Progresso ASCII + Bolsa)
-  let prog = feitas.size;
-  let barra = "[" + "#".repeat(prog) + "-".repeat(26 - prog) + "]";
-  ctx.font = "14px monospace";
-  ctx.fillText(`ALFABETO: ${barra} ${prog}/26 (FALTAM ${26 - prog})`, 15, 25);
-  ctx.fillText(`BOLSA: ${bolsa.join(" ")}  |  PTS: ${pts}`, 15, 48);
-  ctx.fillText(msg, 15, 70);
-
-  if (prog === 26) {
-    ctx.fillText("*** PARABENS! ALFABETO COMPLETO! [ESPACO] ***", 170, 130);
-    return;
-  }
-  if (fim) {
-    ctx.fillText("*** GAME OVER - APERTE ESPACO ***", 210, 130);
-    return;
-  }
-
-  requestAnimationFrame(loop);
-}
-loop();
 </script>
+
 </body>
 </html>
