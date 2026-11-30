@@ -3,235 +3,105 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Verificador: Fato ou Fake?</title>
+    <title>Fato ou Fake?</title>
     <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
         body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f6f5;
-            color: #333;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            margin: 0;
-            padding: 20px;
+            background: #07090b radial-gradient(circle at top left, #00e67622, transparent 40%),
+                        radial-gradient(circle at bottom right, #ff174422, transparent 40%);
+            color: #e2e8f0; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px;
         }
-        .container {
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-            max-width: 600px;
-            width: 100%;
-            border-top: 6px solid #2e7d32;
+        .card {
+            background: #10141a; padding: 32px; border-radius: 18px; max-width: 580px; width: 100%;
+            border: 1px solid #262e3d; border-top: 4px solid; border-image: linear-gradient(90deg, #00e676, #ff1744) 1;
+            box-shadow: 0 15px 40px #000000cc;
         }
-        h1 {
-            text-align: center;
-            margin-top: 0;
-            font-size: 26px;
-        }
-        .fato-cor { color: #2e7d32; }
-        .fake-cor { color: #c62828; }
-        
-        label {
-            font-weight: bold;
-            display: block;
-            margin-bottom: 8px;
-            margin-top: 15px;
-        }
+        .topo { text-align: center; margin-bottom: 20px; }
+        h1 { font-size: 28px; margin-top: 8px; }
+        .verde { color: #00e676; } .vermelho { color: #ff1744; }
         textarea {
-            width: 100%;
-            height: 100px;
-            padding: 12px;
-            border: 2px solid #ccc;
-            border-radius: 8px;
-            box-sizing: border-box;
-            font-size: 16px;
-            resize: vertical;
+            width: 100%; height: 100px; padding: 14px; margin-top: 8px; background: #090c10; color: #fff;
+            border: 1px solid #2d3748; border-radius: 10px; font-size: 16px; resize: vertical;
         }
+        textarea:focus { outline: none; border-color: #00e676; }
+        .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+        .tags span {
+            background: #1a202c; border: 1px solid #2d3748; font-size: 12px; padding: 4px 10px;
+            border-radius: 15px; cursor: pointer; color: #a0aec0;
+        }
+        .tags span:hover { border-color: #00e676; color: #fff; }
         button {
-            width: 100%;
-            padding: 14px;
-            margin-top: 20px;
-            background-color: #2e7d32;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 18px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: background 0.3s;
+            width: 100%; padding: 14px; margin-top: 18px; background: #00e676; color: #051b0e;
+            border: none; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer;
         }
-        button:hover {
-            background-color: #1b5e20;
-        }
-        button:disabled {
-            background-color: #9e9e9e;
-            cursor: not-allowed;
-        }
-        #resultado {
-            margin-top: 25px;
-            padding: 20px;
-            border-radius: 8px;
-            display: none;
-            line-height: 1.6;
-        }
-        .box-fato {
-            background-color: #e8f5e9;
-            border: 2px solid #2e7d32;
-            color: #1b5e20;
-        }
-        .box-fake {
-            background-color: #ffebee;
-            border: 2px solid #c62828;
-            color: #b71c1c;
-        }
-        .item-resultado {
-            margin-bottom: 10px;
-        }
-        a {
-            color: inherit;
-            font-weight: bold;
-        }
+        button:hover { background: #00c853; }
+        #res { margin-top: 22px; padding: 18px; border-radius: 12px; display: none; line-height: 1.5; }
+        .box-fato { background: #00e67615; border: 1.5px solid #00e676; color: #d1fae5; }
+        .box-fake { background: #ff174415; border: 1.5px solid #ff1744; color: #ffe4e6; }
+        a { color: inherit; font-weight: bold; }
     </style>
 </head>
 <body>
 
-<div class="container">
-    <h1><span class="fato-cor">FATO</span> ou <span class="fake-cor">FAKE</span>?</h1>
+<div class="card">
+    <div class="topo">
+        <!-- Desenhos SVG Verde e Vermelho -->
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#00e676" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#ff1744" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+        <h1><span class="verde">FATO</span> OU <span class="vermelho">FAKE</span>?</h1>
+    </div>
 
-    <label for="texto">Digite a informação ou frase para verificar:</label>
-    <textarea id="texto" placeholder="Ex: A Terra é plana"></textarea>
+    <label>Digite a frase para verificar:</label>
+    <textarea id="txt" placeholder="Ex: A Terra é plana"></textarea>
 
-    <button id="btnVerificar" onclick="verificarInformacao()">Checar na Internet</button>
+    <div class="tags">
+        <span onclick="txt.value='A Terra é plana'">A Terra é plana</span>
+        <span onclick="txt.value='O Brasil sofreu um golpe em 1964'">Golpe em 1964</span>
+        <span onclick="txt.value='O homem pisou na Lua'">Homem na Lua</span>
+    </div>
 
-    <div id="resultado"></div>
+    <button id="btn" onclick="checar()">Checar na Internet</button>
+    <div id="res"></div>
 </div>
 
 <script>
-    const fatosConhecidos = [
-        {
-            palavrasChave: ["terra é plana", "terra plana"],
-            veredito: "FAKE",
-            ehFato: false,
-            fonteNome: "NASA / Sociedade Brasileira de Física (Wikipédia)",
-            fonteUrl: "https://wikipedia.org",
-            explicacao: "A Terra tem formato aproximadamente esférico (geoide), comprovado por imagens de satélite, física gravitacional, eclipses e navegação espacial."
-        },
-        {
-            palavrasChave: ["golpe de estado em 1964", "golpe de 1964", "ditadura militar"],
-            veredito: "FATO",
-            ehFato: true,
-            fonteNome: "Wikipédia - Golpe de Estado no Brasil em 1964",
-            fonteUrl: "https://wikipedia.org",
-            explicacao: "Em 31 de março e 1º de abril de 1964, as Forças Armadas derrubaram o presidente João Goulart, instaurando um regime militar que durou até 1985."
-        },
-        {
-            palavrasChave: ["vacina causa autismo", "vacinas causam autismo"],
-            veredito: "FAKE",
-            ehFato: false,
-            fonteNome: "Organização Mundial da Saúde (OMS)",
-            fonteUrl: "https://wikipedia.org",
-            explicacao: "Estudos científicos com milhões de pessoas comprovaram que não existe relação entre vacinas e autismo."
-        },
-        {
-            palavrasChave: ["água ferve a 100", "agua ferve a 100"],
-            veredito: "FATO",
-            ehFato: true,
-            fonteNome: "Física / Ponto de Ebulição (Wikipédia)",
-            fonteUrl: "https://wikipedia.org",
-            explicacao: "Ao nível do mar (pressão de 1 atm), a água pura entra em ebulição a 100 graus Celsius."
-        }
+    const base = [
+        { k: ["terra", "plana"], ok: false, v: "FAKE", f: "NASA / Wikipédia", u: "https://wikipedia.org", e: "A Terra tem formato geoide (esférico), comprovado por satélites e física." },
+        { k: ["golpe", "1964"], ok: true, v: "FATO", f: "Wikipédia - Golpe de 1964", u: "https://wikipedia.org", e: "Em 1964, militares derrubaram o presidente João Goulart, iniciando a ditadura." },
+        { k: ["vacina", "autismo"], ok: false, v: "FAKE", f: "Organização Mundial da Saúde", u: "https://wikipedia.org", e: "Estudos científicos comprovam que vacinas não causam autismo." },
+        { k: ["homem", "lua"], ok: true, v: "FATO", f: "NASA - Apollo 11", u: "https://wikipedia.org", e: "Em 1969, astronautas da missão Apollo 11 pisaram na Lua." }
     ];
 
-    async function verificarInformacao() {
-        const textoOriginal = document.getElementById('texto').value.trim();
-        const textoMinusculo = textoOriginal.toLowerCase();
-        const resultadoDiv = document.getElementById('resultado');
-        const btn = document.getElementById('btnVerificar');
+    async function checar() {
+        const frase = txt.value.trim(), low = frase.toLowerCase();
+        if (!frase) return alert("Digite uma frase!");
+        btn.disabled = true; btn.innerText = "Verificando..."; res.style.display = "none";
 
-        if (!textoOriginal) {
-            alert("Por favor, digite uma frase para verificar.");
-            return;
+        const achado = base.find(i => i.k.every(p => low.includes(p)));
+        if (achado) {
+            mostrar(achado.ok, `<a href="${achado.u}" target="_blank">${achado.f}</a>`, achado.v, achado.e);
+            btn.disabled = false; btn.innerText = "Checar na Internet"; return;
         }
 
-        btn.disabled = true;
-        btn.innerText = "Buscando fontes na internet...";
-        resultadoDiv.style.display = "none";
-
-        // 1. Verifica na lista interna primeiro
-        const matchConhecido = fatosConhecidos.find(item => 
-            item.palavrasChave.some(palavra => textoMinusculo.includes(palavra))
-        );
-
-        if (matchConhecido) {
-            exibirResultado(
-                matchConhecido.ehFato,
-                `<a href="${matchConhecido.fonteUrl}" target="_blank">${matchConhecido.fonteNome}</a>`,
-                matchConhecido.veredito,
-                matchConhecido.explicacao
-            );
-            btn.disabled = false;
-            btn.innerText = "Checar na Internet";
-            return;
-        }
-
-        // 2. Busca na API da Wikipédia
         try {
-            const urlBusca = `https://wikipedia.org{encodeURIComponent(textoOriginal)}&format=json&origin=*`;
-            const resposta = await fetch(urlBusca);
-            const dados = await resposta.json();
-            const resultados = dados.query.search;
-
-            const palavrasSuspeitas = ["cura o câncer", "cura câncer", "terra plana", "chip na vacina", "fim do mundo"];
-            const temSuspeita = palavrasSuspeitas.some(p => textoMinusculo.includes(p));
-
-            if (resultados && resultados.length > 0 && !temSuspeita) {
-                const primeiroArtigo = resultados[0];
-                const titulo = primeiroArtigo.title;
-                const resumoLimpo = primeiroArtigo.snippet.replace(/<\/?[^>]+(>|$)/g, "");
-                const linkArtigo = `https://wikipedia.org{encodeURIComponent(titulo.replace(/ /g, '_'))}`;
-
-                exibirResultado(
-                    true,
-                    `<a href="${linkArtigo}" target="_blank">Wikipédia - ${titulo}</a>`,
-                    "FATO (Indícios encontrados)",
-                    `Foram encontradas referências sobre o assunto: "${resumoLimpo}...".`
-                );
+            const r = await fetch(`https://wikipedia.org{encodeURIComponent(frase)}&format=json&origin=*`);
+            const d = await r.json(), lista = d.query.search;
+            if (lista.length > 0 && !low.includes("cura o câncer")) {
+                const art = lista, link = `https://wikipedia.org{encodeURIComponent(art.title.replace(/ /g, '_'))}`;
+                mostrar(true, `<a href="${link}" target="_blank">Wikipédia - ${art.title}</a>`, "FATO (Fontes encontradas)", art.snippet.replace(/<[^>]*>/g, "") + "...");
             } else {
-                exibirResultado(
-                    false,
-                    `<a href="https://google.com{encodeURIComponent(textoOriginal)}" target="_blank">Pesquisar no Google</a>`,
-                    "FAKE (Sem comprovação)",
-                    "Não foram encontradas fontes enciclopédicas que comprovem essa afirmação."
-                );
+                mostrar(false, `<a href="https://google.com{encodeURIComponent(frase)}" target="_blank">Google</a>`, "FAKE (Sem comprovação)", "Nenhuma fonte confiável confirma essa afirmação.");
             }
-        } catch (erro) {
-            const linkGoogle = `https://google.com{encodeURIComponent(textoOriginal)}`;
-            const linkWiki = `https://wikipedia.org{encodeURIComponent(textoOriginal)}`;
-            
-            exibirResultado(
-                false,
-                `<a href="${linkWiki}" target="_blank">Wikipédia</a> | <a href="${linkGoogle}" target="_blank">Google</a>`,
-                "NÃO COMPROVADO (Verificar nas fontes)",
-                "A rede atual bloqueou a leitura automática, mas você pode clicar nas fontes acima para conferir a veracidade."
-            );
-        } finally {
-            btn.disabled = false;
-            btn.innerText = "Checar na Internet";
+        } catch {
+            mostrar(false, `<a href="https://google.com{encodeURIComponent(frase)}" target="_blank">Google</a>`, "FAKE / Não comprovado", "Não foi possível confirmar a informação nas fontes.");
         }
+        btn.disabled = false; btn.innerText = "Checar na Internet";
     }
 
-    function exibirResultado(ehFato, fonteHtml, veredito, explicacao) {
-        const resultadoDiv = document.getElementById('resultado');
-        resultadoDiv.className = ehFato ? "box-fato" : "box-fake";
-        
-        resultadoDiv.innerHTML = `
-            <div class="item-resultado"><strong>Fontes:</strong> ${fonteHtml}</div>
-            <div class="item-resultado"><strong>Veredito:</strong> ${veredito}</div>
-            <div class="item-resultado"><strong>Explicação:</strong> ${explicacao}</div>
-        `;
-        resultadoDiv.style.display = "block";
+    function mostrar(ok, fonte, veredito, exp) {
+        res.className = ok ? "box-fato" : "box-fake";
+        res.innerHTML = `<strong>Fontes:</strong> ${fonte}<br><strong>Veredito:</strong> ${veredito}<br><strong>Explicação:</strong> ${exp}`;
+        res.style.display = "block";
     }
 </script>
 
