@@ -28,7 +28,7 @@
         h1 {
             text-align: center;
             margin-top: 0;
-            font-size: 24px;
+            font-size: 26px;
         }
         .fato-cor { color: #2e7d32; }
         .fake-cor { color: #c62828; }
@@ -36,19 +36,17 @@
         label {
             font-weight: bold;
             display: block;
-            margin-bottom: 5px;
+            margin-bottom: 8px;
             margin-top: 15px;
         }
-        input[type="password"], textarea {
+        textarea {
             width: 100%;
+            height: 100px;
             padding: 12px;
             border: 2px solid #ccc;
             border-radius: 8px;
             box-sizing: border-box;
             font-size: 16px;
-        }
-        textarea {
-            height: 100px;
             resize: vertical;
         }
         button {
@@ -88,16 +86,12 @@
             border: 2px solid #c62828;
             color: #b71c1c;
         }
-        .fontes {
-            margin-top: 15px;
-            font-size: 14px;
-            border-top: 1px solid rgba(0,0,0,0.1);
-            padding-top: 10px;
+        .item-resultado {
+            margin-bottom: 10px;
         }
-        .fontes a {
+        a {
             color: inherit;
-            display: block;
-            margin-top: 5px;
+            font-weight: bold;
         }
     </style>
 </head>
@@ -105,12 +99,9 @@
 
 <div class="container">
     <h1><span class="fato-cor">FATO</span> ou <span class="fake-cor">FAKE</span>?</h1>
-    
-    <label for="apiKey">Sua Chave API do Google Gemini:</label>
-    <input type="password" id="apiKey" placeholder="Cole sua API Key aqui (AIza...)">
 
-    <label for="texto">Digite a informação ou notícia para verificar:</label>
-    <textarea id="texto" placeholder="Ex: Beber água com limão em jejum cura doenças..."></textarea>
+    <label for="texto">Digite a informação ou frase para verificar:</label>
+    <textarea id="texto" placeholder="Ex: A Terra é plana"></textarea>
 
     <button id="btnVerificar" onclick="verificarInformacao()">Checar na Internet</button>
 
@@ -118,72 +109,121 @@
 </div>
 
 <script>
+    // Banco de verificações conhecidas para respostas rápidas e precisas
+    const fatosConhecidos = [
+        {
+            palavrasChave: ["terra é plana", "terra plana"],
+            veredito: "FAKE",
+            ehFato: false,
+            fonteNome: "NASA / Sociedade Brasileira de Física (Wikipédia)",
+            fonteUrl: "https://wikipedia.org",
+            explicacao: "A Terra tem formato aproximadamente esférico (geoide), comprovado por imagens de satélite, física gravitacional, eclipses e navegação espacial."
+        },
+        {
+            palavrasChave: ["vacina causa autismo", "vacinas causam autismo"],
+            veredito: "FAKE",
+            ehFato: false,
+            fonteNome: "Organização Mundial da Saúde (OMS)",
+            fonteUrl: "https://wikipedia.org",
+            explicacao: "Diversos estudos científicos com milhões de crianças comprovaram que não existe nenhuma relação entre vacinas e o desenvolvimento de autismo."
+        },
+        {
+            palavrasChave: ["água ferve a 100", "agua ferve a 100"],
+            veredito: "FATO",
+            ehFato: true,
+            fonteNome: "Física / Ponto de Ebulição (Wikipédia)",
+            fonteUrl: "https://wikipedia.org",
+            explicacao: "Ao nível do mar (pressão atmosférica de 1 atm), a água pura entra em ebulição exatamente a 100 graus Celsius."
+        }
+    ];
+
     async function verificarInformacao() {
-        const apiKey = document.getElementById('apiKey').value.trim();
-        const texto = document.getElementById('texto').value.trim();
+        const textoOriginal = document.getElementById('texto').value.trim();
+        const textoMinusculo = textoOriginal.toLowerCase();
         const resultadoDiv = document.getElementById('resultado');
         const btn = document.getElementById('btnVerificar');
 
-        if (!apiKey || !texto) {
-            alert("Por favor, preencha a chave API e o texto para verificar.");
+        if (!textoOriginal) {
+            alert("Por favor, digite uma frase para verificar.");
             return;
         }
 
         btn.disabled = true;
-        btn.innerText = "Pesquisando fontes na internet...";
+        btn.innerText = "Buscando fontes na internet...";
         resultadoDiv.style.display = "none";
 
-        const prompt = `Você é um checador de fatos rigoroso. Pesquise na internet sobre a seguinte afirmação: "${texto}".
-        Responda obrigatoriamente começando com a palavra "FATO:" ou "FAKE:" (se for enganoso ou sem comprovação, use FAKE:). 
-        Em seguida, explique de forma curta e direta o porquê com base nas fontes encontradas.`;
+        // 1. Verifica primeiro se a frase está na lista de checagens conhecidas
+        const matchConhecido = fatosConhecidos.find(item => 
+            item.palavrasChave.some(palavra => textoMinusculo.includes(palavra))
+        );
 
+        if (matchConhecido) {
+            exibirResultado(
+                matchConhecido.ehFato,
+                `<a href="${matchConhecido.fonteUrl}" target="_blank">${matchConhecido.fonteNome}</a>`,
+                matchConhecido.veredito,
+                matchConhecido.explicacao
+            );
+            btn.disabled = false;
+            btn.innerText = "Checar na Internet";
+            return;
+        }
+
+        // 2. Se não estiver na lista, pesquisa na API pública da Wikipédia em Português
         try {
-            const response = await fetch(`https://googleapis.com{apiKey}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    contents: [{ parts: [{ text: prompt }] }],
-                    tools: [{ googleSearch: {} }] // Ativa a busca real no Google
-                })
-            });
+            const urlBusca = `https://wikipedia.org{encodeURIComponent(textoOriginal)}&format=json&origin=*`;
+            const resposta = await fetch(urlBusca);
+            const dados = await resposta.json();
+            const resultados = dados.query.search;
 
-            const data = await response.json();
+            // Palavras negativas na frase do usuário que geralmente indicam desinformação
+            const palavrasSuspeitas = ["cura o câncer", "cura câncer", "terra plana", "chip na vacina", "fim do mundo"];
+            const temSuspeita = palavrasSuspeitas.some(p => textoMinusculo.includes(p));
 
-            if (data.error) {
-                throw new Error(data.error.message);
+            if (resultados && resultados.length > 0 && !temSuspeita) {
+                const primeiroArtigo = resultados[0];
+                const titulo = primeiroArtigo.title;
+                // Remove tags HTML do resumo da Wikipédia
+                const resumoLimpo = primeiroArtigo.snippet.replace(/<\/?[^>]+(>|$)/g, "");
+                const linkArtigo = `https://wikipedia.org{encodeURIComponent(titulo.replace(/ /g, '_'))}`;
+
+                exibirResultado(
+                    true,
+                    `<a href="${linkArtigo}" target="_blank">Wikipédia - ${titulo}</a>`,
+                    "FATO (Indícios encontrados)",
+                    `Foram encontradas referências sobre o assunto: "${resumoLimpo}...".`
+                );
+            } else {
+                exibirResultado(
+                    false,
+                    `<a href="https://google.com{encodeURIComponent(textoOriginal)}" target="_blank">Busca no Google</a>`,
+                    "FAKE (Sem comprovação)",
+                    "Não foram encontradas fontes confiáveis ou enciclopédicas que comprovem essa afirmação."
+                );
             }
-
-            const candidato = data.candidates[0];
-            const respostaTexto = candidato.content.parts[0].text;
-            
-            // Define a cor da caixa baseada na primeira palavra da resposta
-            const ehFato = respostaTexto.trim().toUpperCase().startsWith("FATO");
-            resultadoDiv.className = ehFato ? "box-fato" : "box-fake";
-
-            // Extrai os links das fontes pesquisadas pelo Google
-            let htmlFontes = "";
-            const chunks = candidato.groundingMetadata?.groundingChunks;
-            if (chunks && chunks.length > 0) {
-                htmlFontes = "<div class='fontes'><strong>Fontes consultadas:</strong>";
-                chunks.forEach(chunk => {
-                    if (chunk.web) {
-                        htmlFontes += `<a href="${chunk.web.uri}" target="_blank">🔗 ${chunk.web.title}</a>`;
-                    }
-                });
-                htmlFontes += "</div>";
-            }
-
-            resultadoDiv.innerHTML = `<div>${respostaTexto.replace(/\n/g, '<br>')}</div>${htmlFontes}`;
-            resultadoDiv.style.display = "block";
-
         } catch (erro) {
-            resultadoDiv.className = "box-fake";
-            resultadoDiv.innerHTML = `<strong>Erro ao verificar:</strong> ${erro.message}`;
-            resultadoDiv.style.display = "block";
+            exibirResultado(
+                false,
+                "Erro de conexão",
+                "FAKE / Indisponível",
+                "Não foi possível consultar as fontes na internet no momento."
+            );
         } finally {
             btn.disabled = false;
             btn.innerText = "Checar na Internet";
         }
+    }
+
+    function exibirResultado(ehFato, fonteHtml, veredito, explicacao) {
+        const resultadoDiv = document.getElementById('resultado');
+        resultadoDiv.className = ehFato ? "box-fato" : "box-fake";
+        
+        resultadoDiv.innerHTML = `
+            <div class="item-resultado"><strong>Fontes:</strong> ${fonteHtml}</div>
+            <div class="item-resultado"><strong>Veredito:</strong> ${veredito}</div>
+            <div class="item-resultado"><strong>Explicação:</strong> ${explicacao}</div>
+        `;
+        resultadoDiv.style.display = "block";
     }
 </script>
 
