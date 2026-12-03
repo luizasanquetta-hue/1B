@@ -6,155 +6,114 @@
     <title>Fato ou Fake?</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
-        body {
-            background: #000; color: #e2e8f0; min-height: 100vh; padding: 20px;
-            display: flex; justify-content: center; align-items: center; overflow-x: hidden;
-        }
-        .luz {
-            position: fixed; width: 420px; height: 420px; border-radius: 50%;
-            pointer-events: none; z-index: 0; transform: translate(-50%, -50%);
-            filter: blur(45px);
-        }
-        #luz-verde { background: radial-gradient(circle, rgba(46, 179, 114, 0.58) 0%, rgba(46, 179, 114, 0) 70%); }
-        #luz-verm  { background: radial-gradient(circle, rgba(204, 51, 77, 0.58) 0%, rgba(204, 51, 77, 0) 70%); }
-        .card {
-            position: relative; z-index: 1; max-width: 580px; width: 100%; padding: 32px;
-            background: rgba(10, 13, 18, 0.85); backdrop-filter: blur(10px);
-            border: 1px solid #262e3d; border-radius: 18px; box-shadow: 0 20px 50px #000; overflow: hidden;
-        }
-        .card::before {
-            content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
-            background: linear-gradient(90deg, #2eb372, #cc334d);
-        }
+        body { background: #000; color: #e2e8f0; min-height: 100vh; padding: 20px; display: grid; place-items: center; overflow-x: hidden; }
+        .luz { position: fixed; width: 420px; height: 420px; border-radius: 50%; pointer-events: none; transform: translate(-50%, -50%); filter: blur(45px); }
+        #lv { background: radial-gradient(circle, rgba(46,179,114,.58), transparent 70%); }
+        #lr { background: radial-gradient(circle, rgba(204,51,77,.58), transparent 70%); }
+        .card { position: relative; z-index: 1; max-width: 580px; width: 100%; padding: 32px; background: rgba(10,13,18,.85); backdrop-filter: blur(10px); border: 1px solid #262e3d; border-radius: 18px; box-shadow: 0 20px 50px #000; overflow: hidden; }
+        .card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: linear-gradient(90deg, #2eb372, #cc334d); }
         .topo { text-align: center; margin-bottom: 20px; }
         h1 { font-size: 28px; margin-top: 8px; }
-        .verde { color: #2eb372; } .vermelho { color: #cc334d; }
-        textarea {
-            width: 100%; height: 100px; padding: 14px; margin-top: 8px; resize: vertical;
-            background: rgba(5, 7, 10, 0.9); color: #fff; border: 1px solid #2d3748; border-radius: 10px; font-size: 16px;
-        }
+        .v { color: #2eb372; } .r { color: #cc334d; }
+        textarea { width: 100%; height: 100px; padding: 14px; margin-top: 8px; resize: vertical; background: rgba(5,7,10,.9); color: #fff; border: 1px solid #2d3748; border-radius: 10px; font-size: 16px; }
         textarea:focus { outline: none; border-color: #2eb372; }
         .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-        .tags span {
-            background: #141922; border: 1px solid #2d3748; font-size: 12px; padding: 4px 10px;
-            border-radius: 15px; cursor: pointer; color: #a0aec0; transition: 0.2s;
-        }
-        .tags span:hover { border-color: #2eb372; color: #fff; }
-        button {
-            width: 100%; padding: 14px; margin-top: 18px; background: #2eb372; color: #051b0e;
-            border: none; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.2s;
-        }
+        .tags span { background: #141922; border: 1px solid #2d3748; font-size: 12px; padding: 5px 11px; border-radius: 15px; cursor: pointer; color: #a0aec0; transition: .2s; }
+        .tags span:hover { border-color: #2eb372; color: #fff; background: #1a2230; }
+        button { width: 100%; padding: 14px; margin-top: 18px; background: #2eb372; color: #051b0e; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; transition: .2s; }
         button:hover { background: #269961; }
-        button:disabled { opacity: 0.6; cursor: not-allowed; }
+        button:disabled { opacity: .6; cursor: not-allowed; }
         #res { margin-top: 22px; padding: 18px; border-radius: 12px; display: none; line-height: 1.5; }
-        .box-fato { background: rgba(46, 179, 114, 0.12); border: 1.5px solid #2eb372; color: #d1fae5; }
-        .box-fake { background: rgba(204, 51, 77, 0.12); border: 1.5px solid #cc334d; color: #ffe4e6; }
+        .ok { background: rgba(46,179,114,.12); border: 1.5px solid #2eb372; color: #d1fae5; }
+        .no { background: rgba(204,51,77,.12); border: 1.5px solid #cc334d; color: #ffe4e6; }
         a { color: inherit; font-weight: bold; }
     </style>
 </head>
 <body>
 
-<div id="luz-verde" class="luz"></div>
-<div id="luz-verm" class="luz"></div>
+<div id="lv" class="luz"></div>
+<div id="lr" class="luz"></div>
 
 <div class="card">
     <div class="topo">
         <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#2eb372" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
         <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#cc334d" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
-        <h1><span class="verde">FATO</span> OU <span class="vermelho">FAKE</span>?</h1>
+        <h1><span class="v">FATO</span> OU <span class="r">FAKE</span>?</h1>
     </div>
-
     <label for="txt">Digite a frase para verificar:</label>
     <textarea id="txt" placeholder="Ex: A Terra é plana"></textarea>
-
-    <div class="tags">
-        <span onclick="txt.value='A Terra é plana'">A Terra é plana</span>
-        <span onclick="txt.value='O Brasil sofreu um golpe em 1964'">Golpe em 1964</span>
-        <span onclick="txt.value='O homem pisou na Lua'">Homem na Lua</span>
-    </div>
-
+    <div class="tags" id="tags"></div>
     <button id="btn" onclick="checar()">Checar na Internet</button>
     <div id="res"></div>
 </div>
 
 <script>
-    const lVerde = document.getElementById("luz-verde"), lVerm = document.getElementById("luz-verm");
-    const txt = document.getElementById("txt"), btn = document.getElementById("btn"), res = document.getElementById("res");
-    
-    let mx = innerWidth / 2, my = innerHeight / 2;
-    let vx = innerWidth * 0.9, vy = innerHeight * 0.1, opV = 0.65;
-    let rx = innerWidth * 0.1, ry = innerHeight * 0.9, opR = 0.65;
-
+    let mx = innerWidth / 2, my = innerHeight / 2, vx = innerWidth * .9, vy = innerHeight * .1, ov = .65, rx = innerWidth * .1, ry = innerHeight * .9, or = .65;
     onmousemove = e => { mx = e.clientX; my = e.clientY; };
     ontouchmove = e => { if (e.touches[0]) { mx = e.touches[0].clientX; my = e.touches[0].clientY; } };
 
-    (function animar() {
-        const w = innerWidth || 1, h = innerHeight || 1, p = mx / w;
-        const naEsquerda = p < 0.42, naDireita = p > 0.58;
-
-        const alvoVX = naEsquerda ? w * 0.9 : mx + 60;
-        const alvoVY = naEsquerda ? h * 0.1 : my;
-        const alvoOpV = naEsquerda ? 0.55 : 1;
-
-        const alvoRX = naDireita ? w * 0.1 : mx - 60;
-        const alvoRY = naDireita ? h * 0.9 : my;
-        const alvoOpR = naDireita ? 0.55 : 1;
-
-        // Sutil e lento ao se distanciar (0.032), fluido ao acompanhar o mouse (0.13)
-        const velV = naEsquerda ? 0.032 : 0.13;
-        const velR = naDireita ? 0.032 : 0.13;
-
-        vx += (alvoVX - vx) * velV;
-        vy += (alvoVY - vy) * velV;
-        rx += (alvoRX - rx) * velR;
-        ry += (alvoRY - ry) * velR;
-
-        opV += (alvoOpV - opV) * 0.04;
-        opR += (alvoOpR - opR) * 0.04;
-
-        lVerde.style.left = vx + "px"; lVerde.style.top = vy + "px"; lVerde.style.opacity = opV.toFixed(2);
-        lVerm.style.left  = rx + "px"; lVerm.style.top  = ry + "px"; lVerm.style.opacity  = opR.toFixed(2);
-        requestAnimationFrame(animar);
+    (function loop() {
+        const w = innerWidth || 1, h = innerHeight || 1, p = mx / w, esq = p < .42, dir = p > .58;
+        vx += ((esq ? w * .9 : mx + 60) - vx) * (esq ? .032 : .13);
+        vy += ((esq ? h * .1 : my) - vy) * (esq ? .032 : .13);
+        rx += ((dir ? w * .1 : mx - 60) - rx) * (dir ? .032 : .13);
+        ry += ((dir ? h * .9 : my) - ry) * (dir ? .032 : .13);
+        ov += ((esq ? .55 : 1) - ov) * .04;
+        or += ((dir ? .55 : 1) - or) * .04;
+        lv.style.cssText = `left:${vx}px;top:${vy}px;opacity:${ov.toFixed(2)}`;
+        lr.style.cssText = `left:${rx}px;top:${ry}px;opacity:${or.toFixed(2)}`;
+        requestAnimationFrame(loop);
     })();
 
-    const base = [
-        { k: ["terra", "plana"], ok: false, v: "FAKE", f: "NASA / Wikipédia", u: "https://wikipedia.org", e: "A Terra tem formato geoide (esférico), comprovado por satélites e física." },
-        { k: ["golpe", "1964"], ok: true, v: "FATO", f: "Wikipédia - Golpe de 1964", u: "https://wikipedia.org", e: "Em 1964, militares derrubaram o presidente João Goulart, iniciando a ditadura." },
-        { k: ["vacina", "autismo"], ok: false, v: "FAKE", f: "Organização Mundial da Saúde", u: "https://wikipedia.org", e: "Estudos científicos comprovam que vacinas não causam autismo." },
-        { k: ["homem", "lua"], ok: true, v: "FATO", f: "NASA - Apollo 11", u: "https://wikipedia.org", e: "Em 1969, astronautas da missão Apollo 11 pisaram na Lua." }
+    const ex = [
+        ["Muralha da China da Lua", "A Muralha da China é visível da Lua a olho nu"],
+        ["Tubarões vs. Árvores", "Tubarões existem na Terra há mais tempo que as árvores"],
+        ["10% do cérebro", "Usamos apenas 10% do nosso cérebro"],
+        ["Oxford vs. Astecas", "A Universidade de Oxford é mais antiga que o Império Asteca"],
+        ["Vitamina C evita gripe", "Vitamina C evita gripes e resfriados"],
+        ["A Terra é plana", "A Terra é plana"],
+        ["Homem na Lua", "O homem pisou na Lua"],
+        ["Golpe em 1964", "O Brasil sofreu um golpe em 1964"]
     ];
+    tags.innerHTML = ex.map(([t, f]) => `<span onclick="txt.value='${f}'">${t}</span>`).join("");
+
+    const base = [
+        { k: ["muralha", "china", "lua"], ok: 0, v: "FAKE", f: "NASA / Wikipédia", u: "https://wikipedia.org", e: "Astronautas da NASA confirmaram que a Muralha da China não é visível da Lua a olho nu." },
+        { k: ["tubar", "rvore"], ok: 1, v: "FATO", f: "Museu de História Natural / Wikipédia", u: "https://wikipedia.org", e: "Os primeiros tubarões surgiram há ~400 milhões de anos, antes das primeiras árvores (~350 milhões)." },
+        { k: ["10%", "cérebro"], ok: 0, v: "FAKE", f: "Neurociência / Wikipédia", u: "https://wikipedia.org", e: "Exames de imagem mostram que usamos praticamente todas as áreas do cérebro ao longo do dia." },
+        { k: ["oxford", "asteca"], ok: 1, v: "FATO", f: "Universidade de Oxford / Wikipédia", u: "https://wikipedia.org", e: "O ensino em Oxford começou por volta de 1096, mais de 300 anos antes do Império Asteca (1428)." },
+        { k: ["vitamina c", "gripe"], ok: 0, v: "FAKE", f: "Revisão Cochrane / OMS", u: "https://wikipedia.org", e: "Estudos clínicos comprovam que tomar vitamina C regularmente não evita gripes ou resfriados." },
+        { k: ["terra", "plana"], ok: 0, v: "FAKE", f: "NASA / Wikipédia", u: "https://wikipedia.org", e: "A Terra tem formato geoide (esférico), comprovado por satélites e física." },
+        { k: ["golpe", "1964"], ok: 1, v: "FATO", f: "Wikipédia - Golpe de 1964", u: "https://wikipedia.org", e: "Em 1964, militares derrubaram o presidente João Goulart, iniciando a ditadura militar." },
+        { k: ["vacina", "autismo"], ok: 0, v: "FAKE", f: "Organização Mundial da Saúde", u: "https://wikipedia.org", e: "Estudos científicos comprovam que vacinas não causam autismo." },
+        { k: ["homem", "lua"], ok: 1, v: "FATO", f: "NASA - Apollo 11", u: "https://wikipedia.org", e: "Em 1969, astronautas da missão Apollo 11 pisaram na Lua." }
+    ];
+
+    const show = (ok, f, v, e) => {
+        res.className = ok ? "ok" : "no";
+        res.innerHTML = `<b>Fontes:</b> ${f}<br><b>Veredito:</b> ${v}<br><b>Explicação:</b> ${e}`;
+        res.style.display = "block";
+    };
 
     async function checar() {
         const frase = txt.value.trim(), low = frase.toLowerCase();
         if (!frase) return alert("Digite uma frase!");
         btn.disabled = true; btn.innerText = "Verificando..."; res.style.display = "none";
 
-        const achado = base.find(i => i.k.every(p => low.includes(p)));
-        if (achado) {
-            mostrar(achado.ok, `<a href="${achado.u}" target="_blank">${achado.f}</a>`, achado.v, achado.e);
-        } else {
+        const item = base.find(i => i.k.every(p => low.includes(p)));
+        if (item) show(item.ok, `<a href="${item.u}" target="_blank">${item.f}</a>`, item.v, item.e);
+        else {
             try {
                 const r = await fetch(`https://wikipedia.org{encodeURIComponent(frase)}&format=json&origin=*`);
-                const lista = (await r.json()).query.search;
-                if (lista.length && !low.includes("cura o câncer")) {
-                    const art = lista[0], link = `https://wikipedia.org{encodeURIComponent(art.title.replace(/ /g, '_'))}`;
-                    mostrar(true, `<a href="${link}" target="_blank">Wikipédia - ${art.title}</a>`, "FATO (Fontes encontradas)", art.snippet.replace(/<[^>]*>/g, "") + "...");
-                } else {
-                    mostrar(false, `<a href="https://google.com{encodeURIComponent(frase)}" target="_blank">Google</a>`, "FAKE (Sem comprovação)", "Nenhuma fonte confiável confirma essa afirmação.");
-                }
+                const l = (await r.json()).query.search;
+                if (l.length && !low.includes("cura o câncer")) show(1, `<a href="https://wikipedia.org{encodeURIComponent(l[0].title.replace(/ /g, '_'))}" target="_blank">Wikipédia - ${l[0].title}</a>`, "FATO (Fontes encontradas)", l[0].snippet.replace(/<[^>]*>/g, "") + "...");
+                else show(0, `<a href="https://google.com{encodeURIComponent(frase)}" target="_blank">Google</a>`, "FAKE (Sem comprovação)", "Nenhuma fonte confiável confirma essa afirmação.");
             } catch {
-                mostrar(false, `<a href="https://google.com{encodeURIComponent(frase)}" target="_blank">Google</a>`, "FAKE / Não comprovado", "Não foi possível confirmar a informação nas fontes.");
+                show(0, `<a href="https://google.com{encodeURIComponent(frase)}" target="_blank">Google</a>`, "FAKE / Não comprovado", "Não foi possível confirmar a informação nas fontes.");
             }
         }
         btn.disabled = false; btn.innerText = "Checar na Internet";
     }
-
-    function mostrar(ok, fonte, veredito, exp) {
-        res.className = ok ? "box-fato" : "box-fake";
-        res.innerHTML = `<strong>Fontes:</strong> ${fonte}<br><strong>Veredito:</strong> ${veredito}<br><strong>Explicação:</strong> ${exp}`;
-        res.style.display = "block";
-    }
 </script>
-
 </body>
 </html>
