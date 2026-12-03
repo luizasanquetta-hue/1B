@@ -82,8 +82,8 @@
     const txt = document.getElementById("txt"), btn = document.getElementById("btn"), res = document.getElementById("res");
     
     let mx = innerWidth / 2, my = innerHeight / 2;
-    let vx = innerWidth * 0.9, vy = innerHeight * 0.1;
-    let rx = innerWidth * 0.1, ry = innerHeight * 0.9;
+    let vx = innerWidth * 0.9, vy = innerHeight * 0.1, opV = 0.65;
+    let rx = innerWidth * 0.1, ry = innerHeight * 0.9, opR = 0.65;
 
     onmousemove = e => { mx = e.clientX; my = e.clientY; };
     ontouchmove = e => { if (e.touches[0]) { mx = e.touches[0].clientX; my = e.touches[0].clientY; } };
@@ -94,17 +94,26 @@
 
         const alvoVX = naEsquerda ? w * 0.9 : mx + 60;
         const alvoVY = naEsquerda ? h * 0.1 : my;
+        const alvoOpV = naEsquerda ? 0.55 : 1;
 
         const alvoRX = naDireita ? w * 0.1 : mx - 60;
         const alvoRY = naDireita ? h * 0.9 : my;
+        const alvoOpR = naDireita ? 0.55 : 1;
 
-        vx += (alvoVX - vx) * 0.1;
-        vy += (alvoVY - vy) * 0.1;
-        rx += (alvoRX - rx) * 0.1;
-        ry += (alvoRY - ry) * 0.1;
+        // Sutil e lento ao se distanciar (0.032), fluido ao acompanhar o mouse (0.13)
+        const velV = naEsquerda ? 0.032 : 0.13;
+        const velR = naDireita ? 0.032 : 0.13;
 
-        lVerde.style.left = vx + "px"; lVerde.style.top = vy + "px";
-        lVerm.style.left  = rx + "px"; lVerm.style.top  = ry + "px";
+        vx += (alvoVX - vx) * velV;
+        vy += (alvoVY - vy) * velV;
+        rx += (alvoRX - rx) * velR;
+        ry += (alvoRY - ry) * velR;
+
+        opV += (alvoOpV - opV) * 0.04;
+        opR += (alvoOpR - opR) * 0.04;
+
+        lVerde.style.left = vx + "px"; lVerde.style.top = vy + "px"; lVerde.style.opacity = opV.toFixed(2);
+        lVerm.style.left  = rx + "px"; lVerm.style.top  = ry + "px"; lVerm.style.opacity  = opR.toFixed(2);
         requestAnimationFrame(animar);
     })();
 
