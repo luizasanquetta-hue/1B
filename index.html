@@ -5,165 +5,50 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Fato ou Fake?</title>
     <style>
-        * { 
-            box-sizing: border-box; 
-            margin: 0; 
-            padding: 0; 
-            font-family: 'Segoe UI', Arial, sans-serif; 
-        }
-        
-        html, body {
-            background-color: #000000;
-            min-height: 100vh;
-            overflow-x: hidden;
-        }
-
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
         body {
-            background-color: #000000;
-            color: #e2e8f0; 
-            display: flex; 
-            justify-content: center; 
-            align-items: center; 
-            padding: 20px;
-            position: relative;
+            background: #000; color: #e2e8f0; min-height: 100vh; padding: 20px;
+            display: flex; justify-content: center; align-items: center; overflow-x: hidden;
         }
-
-        /* Camada dos vislumbres que seguem o mouse */
         #luz-fundo {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 0;
+            position: fixed; inset: 0; pointer-events: none; z-index: 0; mix-blend-mode: screen;
             background: 
-                radial-gradient(550px circle at var(--x1, 25%) var(--y1, 25%), rgba(0, 230, 118, 0.28), transparent 65%),
-                radial-gradient(650px circle at var(--x2, 75%) var(--y2, 75%), rgba(255, 23, 68, 0.25), transparent 65%);
+                radial-gradient(300px circle at var(--x1, 80%) var(--y1, 20%), rgba(0, 230, 118, var(--op-v, 0.5)), transparent 70%),
+                radial-gradient(300px circle at var(--x2, 20%) var(--y2, 80%), rgba(255, 23, 68, var(--op-r, 0.5)), transparent 70%);
         }
-
         .card {
-            position: relative;
-            z-index: 1;
-            background: rgba(13, 16, 21, 0.92);
-            backdrop-filter: blur(8px);
-            padding: 32px; 
-            border-radius: 18px; 
-            max-width: 580px; 
-            width: 100%;
-            border: 1px solid #1f2633;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.95);
-            overflow: hidden;
+            position: relative; z-index: 1; max-width: 580px; width: 100%; padding: 32px;
+            background: rgba(10, 13, 18, 0.85); backdrop-filter: blur(10px);
+            border: 1px solid #262e3d; border-radius: 18px; box-shadow: 0 20px 50px #000; overflow: hidden;
         }
-
         .card::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 4px;
+            content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
             background: linear-gradient(90deg, #00e676, #ff1744);
         }
-
-        .topo { 
-            text-align: center; 
-            margin-bottom: 20px; 
-        }
-
-        h1 { 
-            font-size: 28px; 
-            margin-top: 8px; 
-        }
-
-        .verde { color: #00e676; } 
-        .vermelho { color: #ff1744; }
-
+        .topo { text-align: center; margin-bottom: 20px; }
+        h1 { font-size: 28px; margin-top: 8px; }
+        .verde { color: #00e676; } .vermelho { color: #ff1744; }
         textarea {
-            width: 100%; 
-            height: 100px; 
-            padding: 14px; 
-            margin-top: 8px; 
-            background: #05070a; 
-            color: #fff;
-            border: 1px solid #2d3748; 
-            border-radius: 10px; 
-            font-size: 16px; 
-            resize: vertical;
+            width: 100%; height: 100px; padding: 14px; margin-top: 8px; resize: vertical;
+            background: rgba(5, 7, 10, 0.9); color: #fff; border: 1px solid #2d3748; border-radius: 10px; font-size: 16px;
         }
-
-        textarea:focus { 
-            outline: none; 
-            border-color: #00e676; 
-        }
-
-        .tags { 
-            display: flex; 
-            flex-wrap: wrap; 
-            gap: 6px; 
-            margin-top: 10px; 
-        }
-
+        textarea:focus { outline: none; border-color: #00e676; }
+        .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
         .tags span {
-            background: #141922; 
-            border: 1px solid #2d3748; 
-            font-size: 12px; 
-            padding: 4px 10px;
-            border-radius: 15px; 
-            cursor: pointer; 
-            color: #a0aec0;
-            transition: 0.2s;
+            background: #141922; border: 1px solid #2d3748; font-size: 12px; padding: 4px 10px;
+            border-radius: 15px; cursor: pointer; color: #a0aec0; transition: 0.2s;
         }
-
-        .tags span:hover { 
-            border-color: #00e676; 
-            color: #fff; 
-        }
-
+        .tags span:hover { border-color: #00e676; color: #fff; }
         button {
-            width: 100%; 
-            padding: 14px; 
-            margin-top: 18px; 
-            background: #00e676; 
-            color: #051b0e;
-            border: none; 
-            border-radius: 10px; 
-            font-size: 16px; 
-            font-weight: bold; 
-            cursor: pointer;
-            transition: 0.2s;
+            width: 100%; padding: 14px; margin-top: 18px; background: #00e676; color: #051b0e;
+            border: none; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.2s;
         }
-
-        button:hover { 
-            background: #00c853; 
-        }
-
-        button:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
-
-        #res { 
-            margin-top: 22px; 
-            padding: 18px; 
-            border-radius: 12px; 
-            display: none; 
-            line-height: 1.5; 
-        }
-
-        .box-fato { 
-            background: rgba(0, 230, 118, 0.1); 
-            border: 1.5px solid #00e676; 
-            color: #d1fae5; 
-        }
-
-        .box-fake { 
-            background: rgba(255, 23, 68, 0.1); 
-            border: 1.5px solid #ff1744; 
-            color: #ffe4e6; 
-        }
-
-        a { 
-            color: inherit; 
-            font-weight: bold; 
-        }
+        button:hover { background: #00c853; }
+        button:disabled { opacity: 0.6; cursor: not-allowed; }
+        #res { margin-top: 22px; padding: 18px; border-radius: 12px; display: none; line-height: 1.5; }
+        .box-fato { background: rgba(0, 230, 118, 0.12); border: 1.5px solid #00e676; color: #d1fae5; }
+        .box-fake { background: rgba(255, 23, 68, 0.12); border: 1.5px solid #ff1744; color: #ffe4e6; }
+        a { color: inherit; font-weight: bold; }
     </style>
 </head>
 <body>
@@ -191,45 +76,44 @@
 </div>
 
 <script>
-    const luzFundo = document.getElementById("luz-fundo");
-    let mouseX = window.innerWidth * 0.3;
-    let mouseY = window.innerHeight * 0.3;
-    let verdeX = mouseX, verdeY = mouseY;
-    let vermX = window.innerWidth * 0.7, vermY = window.innerHeight * 0.7;
+    const luz = document.getElementById("luz-fundo"), txt = document.getElementById("txt"), btn = document.getElementById("btn"), res = document.getElementById("res");
+    let mx = innerWidth / 2, my = innerHeight / 2, vx = mx, vy = my, rx = mx, ry = my, opV = 0.5, opR = 0.5;
 
-    window.addEventListener("mousemove", (e) => {
-        mouseX = e.clientX;
-        mouseY = e.clientY;
-    });
+    onmousemove = e => { mx = e.clientX; my = e.clientY; };
+    ontouchmove = e => { if (e.touches[0]) { mx = e.touches[0].clientX; my = e.touches[0].clientY; } };
 
-    window.addEventListener("touchmove", (e) => {
-        if (e.touches.length > 0) {
-            mouseX = e.touches[0].clientX;
-            mouseY = e.touches[0].clientY;
-        }
-    });
+    (function animar() {
+        const w = innerWidth || 1, h = innerHeight || 1;
+        const p = Math.max(0, Math.min(1, mx / w));
 
-    function animarLuz() {
-        // O brilho verde segue o mouse rapidamente
-        verdeX += (mouseX - verdeX) * 0.14;
-        verdeY += (mouseY - verdeY) * 0.14;
+        // Define se o mouse está na esquerda (< 0.42), no centro (0.42 a 0.58) ou na direita (> 0.58)
+        const naEsquerda = p < 0.42;
+        const naDireita = p > 0.58;
 
-        // O brilho vermelho segue com um atraso suave para criar profundidade
-        vermX += (mouseX - vermX) * 0.05;
-        vermY += (mouseY - vermY) * 0.05;
+        // Alvo da luz VERDE: canto superior direito quando o mouse vai para a esquerda; senão segue o mouse
+        const alvoVX = naEsquerda ? w * 0.92 : mx + 30;
+        const alvoVY = naEsquerda ? h * 0.12 : my;
+        const alvoOpV = naEsquerda ? 0.35 : 0.58;
 
-        luzFundo.style.setProperty("--x1", `${verdeX}px`);
-        luzFundo.style.setProperty("--y1", `${verdeY}px`);
-        luzFundo.style.setProperty("--x2", `${vermX}px`);
-        luzFundo.style.setProperty("--y2", `${vermY}px`);
+        // Alvo da luz VERMELHA: canto inferior esquerdo quando o mouse vai para a direita; senão segue o mouse
+        const alvoRX = naDireita ? w * 0.08 : mx - 30;
+        const alvoRY = naDireita ? h * 0.88 : my;
+        const alvoOpR = naDireita ? 0.35 : 0.58;
 
-        requestAnimationFrame(animarLuz);
-    }
-    animarLuz();
+        // Velocidade mais rápida ao seguir o mouse (0.15) e mais suave ao recuar para o canto (0.05)
+        const velV = naEsquerda ? 0.05 : 0.15;
+        const velR = naDireita ? 0.05 : 0.15;
 
-    const txt = document.getElementById("txt");
-    const btn = document.getElementById("btn");
-    const res = document.getElementById("res");
+        vx += (alvoVX - vx) * velV;
+        vy += (alvoVY - vy) * velV;
+        rx += (alvoRX - rx) * velR;
+        ry += (alvoRY - ry) * velR;
+        opV += (alvoOpV - opV) * 0.08;
+        opR += (alvoOpR - opR) * 0.08;
+
+        luz.style.cssText = `--x1:${vx}px;--y1:${vy}px;--x2:${rx}px;--y2:${ry}px;--op-v:${opV.toFixed(2)};--op-r:${opR.toFixed(2)}`;
+        requestAnimationFrame(animar);
+    })();
 
     const base = [
         { k: ["terra", "plana"], ok: false, v: "FAKE", f: "NASA / Wikipédia", u: "https://wikipedia.org", e: "A Terra tem formato geoide (esférico), comprovado por satélites e física." },
@@ -246,20 +130,19 @@
         const achado = base.find(i => i.k.every(p => low.includes(p)));
         if (achado) {
             mostrar(achado.ok, `<a href="${achado.u}" target="_blank">${achado.f}</a>`, achado.v, achado.e);
-            btn.disabled = false; btn.innerText = "Checar na Internet"; return;
-        }
-
-        try {
-            const r = await fetch(`https://wikipedia.org{encodeURIComponent(frase)}&format=json&origin=*`);
-            const d = await r.json(), lista = d.query.search;
-            if (lista.length > 0 && !low.includes("cura o câncer")) {
-                const art = lista[0], link = `https://wikipedia.org{encodeURIComponent(art.title.replace(/ /g, '_'))}`;
-                mostrar(true, `<a href="${link}" target="_blank">Wikipédia - ${art.title}</a>`, "FATO (Fontes encontradas)", art.snippet.replace(/<[^>]*>/g, "") + "...");
-            } else {
-                mostrar(false, `<a href="https://google.com{encodeURIComponent(frase)}" target="_blank">Google</a>`, "FAKE (Sem comprovação)", "Nenhuma fonte confiável confirma essa afirmação.");
+        } else {
+            try {
+                const r = await fetch(`https://wikipedia.org{encodeURIComponent(frase)}&format=json&origin=*`);
+                const lista = (await r.json()).query.search;
+                if (lista.length && !low.includes("cura o câncer")) {
+                    const art = lista[0], link = `https://wikipedia.org{encodeURIComponent(art.title.replace(/ /g, '_'))}`;
+                    mostrar(true, `<a href="${link}" target="_blank">Wikipédia - ${art.title}</a>`, "FATO (Fontes encontradas)", art.snippet.replace(/<[^>]*>/g, "") + "...");
+                } else {
+                    mostrar(false, `<a href="https://google.com{encodeURIComponent(frase)}" target="_blank">Google</a>`, "FAKE (Sem comprovação)", "Nenhuma fonte confiável confirma essa afirmação.");
+                }
+            } catch {
+                mostrar(false, `<a href="https://google.com{encodeURIComponent(frase)}" target="_blank">Google</a>`, "FAKE / Não comprovado", "Não foi possível confirmar a informação nas fontes.");
             }
-        } catch {
-            mostrar(false, `<a href="https://google.com{encodeURIComponent(frase)}" target="_blank">Google</a>`, "FAKE / Não comprovado", "Não foi possível confirmar a informação nas fontes.");
         }
         btn.disabled = false; btn.innerText = "Checar na Internet";
     }
