@@ -10,12 +10,13 @@
             background: #000; color: #e2e8f0; min-height: 100vh; padding: 20px;
             display: flex; justify-content: center; align-items: center; overflow-x: hidden;
         }
-        #luz-fundo {
-            position: fixed; inset: 0; pointer-events: none; z-index: 0; mix-blend-mode: screen;
-            background: 
-                radial-gradient(300px circle at var(--x1, 80%) var(--y1, 20%), rgba(0, 230, 118, var(--op-v, 0.5)), transparent 70%),
-                radial-gradient(300px circle at var(--x2, 20%) var(--y2, 80%), rgba(255, 23, 68, var(--op-r, 0.5)), transparent 70%);
+        .luz {
+            position: fixed; width: 420px; height: 420px; border-radius: 50%;
+            pointer-events: none; z-index: 0; transform: translate(-50%, -50%);
+            filter: blur(40px);
         }
+        #luz-verde { background: radial-gradient(circle, rgba(0, 230, 118, 0.75) 0%, rgba(0, 230, 118, 0) 70%); }
+        #luz-verm  { background: radial-gradient(circle, rgba(255, 23, 68, 0.75) 0%, rgba(255, 23, 68, 0) 70%); }
         .card {
             position: relative; z-index: 1; max-width: 580px; width: 100%; padding: 32px;
             background: rgba(10, 13, 18, 0.85); backdrop-filter: blur(10px);
@@ -53,7 +54,8 @@
 </head>
 <body>
 
-<div id="luz-fundo"></div>
+<div id="luz-verde" class="luz"></div>
+<div id="luz-verm" class="luz"></div>
 
 <div class="card">
     <div class="topo">
@@ -76,42 +78,36 @@
 </div>
 
 <script>
-    const luz = document.getElementById("luz-fundo"), txt = document.getElementById("txt"), btn = document.getElementById("btn"), res = document.getElementById("res");
-    let mx = innerWidth / 2, my = innerHeight / 2, vx = mx, vy = my, rx = mx, ry = my, opV = 0.5, opR = 0.5;
+    const lVerde = document.getElementById("luz-verde"), lVerm = document.getElementById("luz-verm");
+    const txt = document.getElementById("txt"), btn = document.getElementById("btn"), res = document.getElementById("res");
+    
+    // Posições iniciais nos cantos opostos da tela
+    let mx = innerWidth / 2, my = innerHeight / 2;
+    let vx = innerWidth * 0.9, vy = innerHeight * 0.1;
+    let rx = innerWidth * 0.1, ry = innerHeight * 0.9;
 
     onmousemove = e => { mx = e.clientX; my = e.clientY; };
     ontouchmove = e => { if (e.touches[0]) { mx = e.touches[0].clientX; my = e.touches[0].clientY; } };
 
     (function animar() {
-        const w = innerWidth || 1, h = innerHeight || 1;
-        const p = Math.max(0, Math.min(1, mx / w));
+        const w = innerWidth || 1, h = innerHeight || 1, p = mx / w;
+        const naEsquerda = p < 0.42, naDireita = p > 0.58;
 
-        // Define se o mouse está na esquerda (< 0.42), no centro (0.42 a 0.58) ou na direita (> 0.58)
-        const naEsquerda = p < 0.42;
-        const naDireita = p > 0.58;
+        // Se mouse na esquerda: verde vai para o canto superior direito. Senão: segue o mouse.
+        const alvoVX = naEsquerda ? w * 0.9 : mx + 60;
+        const alvoVY = naEsquerda ? h * 0.1 : my;
 
-        // Alvo da luz VERDE: canto superior direito quando o mouse vai para a esquerda; senão segue o mouse
-        const alvoVX = naEsquerda ? w * 0.92 : mx + 30;
-        const alvoVY = naEsquerda ? h * 0.12 : my;
-        const alvoOpV = naEsquerda ? 0.35 : 0.58;
+        // Se mouse na direita: vermelho vai para o canto inferior esquerdo. Senão: segue o mouse.
+        const alvoRX = naDireita ? w * 0.1 : mx - 60;
+        const alvoRY = naDireita ? h * 0.9 : my;
 
-        // Alvo da luz VERMELHA: canto inferior esquerdo quando o mouse vai para a direita; senão segue o mouse
-        const alvoRX = naDireita ? w * 0.08 : mx - 30;
-        const alvoRY = naDireita ? h * 0.88 : my;
-        const alvoOpR = naDireita ? 0.35 : 0.58;
+        vx += (alvoVX - vx) * 0.1;
+        vy += (alvoVY - vy) * 0.1;
+        rx += (alvoRX - rx) * 0.1;
+        ry += (alvoRY - ry) * 0.1;
 
-        // Velocidade mais rápida ao seguir o mouse (0.15) e mais suave ao recuar para o canto (0.05)
-        const velV = naEsquerda ? 0.05 : 0.15;
-        const velR = naDireita ? 0.05 : 0.15;
-
-        vx += (alvoVX - vx) * velV;
-        vy += (alvoVY - vy) * velV;
-        rx += (alvoRX - rx) * velR;
-        ry += (alvoRY - ry) * velR;
-        opV += (alvoOpV - opV) * 0.08;
-        opR += (alvoOpR - opR) * 0.08;
-
-        luz.style.cssText = `--x1:${vx}px;--y1:${vy}px;--x2:${rx}px;--y2:${ry}px;--op-v:${opV.toFixed(2)};--op-r:${opR.toFixed(2)}`;
+        lVerde.style.left = vx + "px"; lVerde.style.top = vy + "px";
+        lVerm.style.left  = rx + "px"; lVerm.style.top  = ry + "px";
         requestAnimationFrame(animar);
     })();
 
