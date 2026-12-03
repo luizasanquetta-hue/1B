@@ -5,53 +5,166 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Fato ou Fake?</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+            font-family: 'Segoe UI', Arial, sans-serif; 
+        }
+        
+        html, body {
+            background-color: #000000;
+            min-height: 100vh;
+        }
+
         body {
-            background: #07090b radial-gradient(circle at top left, #00e67622, transparent 40%),
-                        radial-gradient(circle at bottom right, #ff174422, transparent 40%);
-            color: #e2e8f0; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px;
+            background-color: #000000;
+            background-image: 
+                radial-gradient(circle at 0% 0%, rgba(0, 230, 118, 0.25) 0%, transparent 45%),
+                radial-gradient(circle at 100% 100%, rgba(255, 23, 68, 0.25) 0%, transparent 45%);
+            background-attachment: fixed;
+            color: #e2e8f0; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            padding: 20px;
         }
+
         .card {
-            background: #10141a; padding: 32px; border-radius: 18px; max-width: 580px; width: 100%;
-            border: 1px solid #262e3d; border-top: 4px solid; border-image: linear-gradient(90deg, #00e676, #ff1744) 1;
-            box-shadow: 0 15px 40px #000000cc;
+            position: relative;
+            background: #0d1015; 
+            padding: 32px; 
+            border-radius: 18px; 
+            max-width: 580px; 
+            width: 100%;
+            border: 1px solid #1f2633;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
+            overflow: hidden;
         }
-        .topo { text-align: center; margin-bottom: 20px; }
-        h1 { font-size: 28px; margin-top: 8px; }
-        .verde { color: #00e676; } .vermelho { color: #ff1744; }
+
+        .card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #00e676, #ff1744);
+        }
+
+        .topo { 
+            text-align: center; 
+            margin-bottom: 20px; 
+        }
+
+        h1 { 
+            font-size: 28px; 
+            margin-top: 8px; 
+        }
+
+        .verde { color: #00e676; } 
+        .vermelho { color: #ff1744; }
+
         textarea {
-            width: 100%; height: 100px; padding: 14px; margin-top: 8px; background: #090c10; color: #fff;
-            border: 1px solid #2d3748; border-radius: 10px; font-size: 16px; resize: vertical;
+            width: 100%; 
+            height: 100px; 
+            padding: 14px; 
+            margin-top: 8px; 
+            background: #05070a; 
+            color: #fff;
+            border: 1px solid #2d3748; 
+            border-radius: 10px; 
+            font-size: 16px; 
+            resize: vertical;
         }
-        textarea:focus { outline: none; border-color: #00e676; }
-        .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+
+        textarea:focus { 
+            outline: none; 
+            border-color: #00e676; 
+        }
+
+        .tags { 
+            display: flex; 
+            flex-wrap: wrap; 
+            gap: 6px; 
+            margin-top: 10px; 
+        }
+
         .tags span {
-            background: #1a202c; border: 1px solid #2d3748; font-size: 12px; padding: 4px 10px;
-            border-radius: 15px; cursor: pointer; color: #a0aec0;
+            background: #141922; 
+            border: 1px solid #2d3748; 
+            font-size: 12px; 
+            padding: 4px 10px;
+            border-radius: 15px; 
+            cursor: pointer; 
+            color: #a0aec0;
+            transition: 0.2s;
         }
-        .tags span:hover { border-color: #00e676; color: #fff; }
+
+        .tags span:hover { 
+            border-color: #00e676; 
+            color: #fff; 
+        }
+
         button {
-            width: 100%; padding: 14px; margin-top: 18px; background: #00e676; color: #051b0e;
-            border: none; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer;
+            width: 100%; 
+            padding: 14px; 
+            margin-top: 18px; 
+            background: #00e676; 
+            color: #051b0e;
+            border: none; 
+            border-radius: 10px; 
+            font-size: 16px; 
+            font-weight: bold; 
+            cursor: pointer;
+            transition: 0.2s;
         }
-        button:hover { background: #00c853; }
-        #res { margin-top: 22px; padding: 18px; border-radius: 12px; display: none; line-height: 1.5; }
-        .box-fato { background: #00e67615; border: 1.5px solid #00e676; color: #d1fae5; }
-        .box-fake { background: #ff174415; border: 1.5px solid #ff1744; color: #ffe4e6; }
-        a { color: inherit; font-weight: bold; }
+
+        button:hover { 
+            background: #00c853; 
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #res { 
+            margin-top: 22px; 
+            padding: 18px; 
+            border-radius: 12px; 
+            display: none; 
+            line-height: 1.5; 
+        }
+
+        .box-fato { 
+            background: rgba(0, 230, 118, 0.1); 
+            border: 1.5px solid #00e676; 
+            color: #d1fae5; 
+        }
+
+        .box-fake { 
+            background: rgba(255, 23, 68, 0.1); 
+            border: 1.5px solid #ff1744; 
+            color: #ffe4e6; 
+        }
+
+        a { 
+            color: inherit; 
+            font-weight: bold; 
+        }
     </style>
 </head>
 <body>
 
 <div class="card">
     <div class="topo">
-        <!-- Desenhos SVG Verde e Vermelho -->
         <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#00e676" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
         <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#ff1744" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
         <h1><span class="verde">FATO</span> OU <span class="vermelho">FAKE</span>?</h1>
     </div>
 
-    <label>Digite a frase para verificar:</label>
+    <label for="txt">Digite a frase para verificar:</label>
     <textarea id="txt" placeholder="Ex: A Terra é plana"></textarea>
 
     <div class="tags">
@@ -65,6 +178,10 @@
 </div>
 
 <script>
+    const txt = document.getElementById("txt");
+    const btn = document.getElementById("btn");
+    const res = document.getElementById("res");
+
     const base = [
         { k: ["terra", "plana"], ok: false, v: "FAKE", f: "NASA / Wikipédia", u: "https://wikipedia.org", e: "A Terra tem formato geoide (esférico), comprovado por satélites e física." },
         { k: ["golpe", "1964"], ok: true, v: "FATO", f: "Wikipédia - Golpe de 1964", u: "https://wikipedia.org", e: "Em 1964, militares derrubaram o presidente João Goulart, iniciando a ditadura." },
@@ -87,7 +204,7 @@
             const r = await fetch(`https://wikipedia.org{encodeURIComponent(frase)}&format=json&origin=*`);
             const d = await r.json(), lista = d.query.search;
             if (lista.length > 0 && !low.includes("cura o câncer")) {
-                const art = lista, link = `https://wikipedia.org{encodeURIComponent(art.title.replace(/ /g, '_'))}`;
+                const art = lista[0], link = `https://wikipedia.org{encodeURIComponent(art.title.replace(/ /g, '_'))}`;
                 mostrar(true, `<a href="${link}" target="_blank">Wikipédia - ${art.title}</a>`, "FATO (Fontes encontradas)", art.snippet.replace(/<[^>]*>/g, "") + "...");
             } else {
                 mostrar(false, `<a href="https://google.com{encodeURIComponent(frase)}" target="_blank">Google</a>`, "FAKE (Sem comprovação)", "Nenhuma fonte confiável confirma essa afirmação.");
